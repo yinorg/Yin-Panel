@@ -235,7 +235,7 @@ The script uses the repository's `runtime/` as the runtime directory by default 
 
 The repository layout (`backend/`, `frontend/`, `docker/`, `docs/`) is documented in [`docs/engineering/LAYOUT.md`](docs/engineering/LAYOUT.md).
 
-The home-page theme system is documented in [`docs/engineering/THEME_SYSTEM.md`](docs/engineering/THEME_SYSTEM.md); scaffold a new theme with `npm run create:theme -- init "<name>"`. Full AI development, release, and restart conventions live in [AGENTS.md](./AGENTS.md).
+The home-page theme system is documented in [`docs/engineering/THEME_SYSTEM.md`](docs/engineering/THEME_SYSTEM.md); scaffold a new theme with `npm run create:theme -- init "<name>"`. The CI workflows, the tag and image-promotion rules, and the troubleshooting checklist are documented in [`docs/engineering/CI.md`](docs/engineering/CI.md). Full AI development, release, and restart conventions live in [AGENTS.md](./AGENTS.md).
 
 Browser-level acceptance tests live in the separate [yinorg/yin-panel-e2e](https://github.com/yinorg/yin-panel-e2e) repository: Playwright drives real browsers through complete journeys (login and accounts, spaces and permissions, bookmark import and export, the theme system, PWA offline behaviour, and the extension's new-tab override), with a k6 suite for load and capacity measurements. It needs a running Yin-Panel instance, the Core repository's `.env.local` and the unpacked extension source, and the checkout location is set by `YIN_PANEL_E2E_DIR`.
 
