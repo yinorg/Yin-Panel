@@ -90,7 +90,7 @@ jobs:
           rm -rf "$runtime"
           mkdir -p "$runtime/database" "$runtime/uploads"
           ln -s "$CORE_ROOT/runtime/web" "$runtime/web"
-          ln -s "$CORE_ROOT/backend/resources/lang" "$backend/resources/lang"
+          ln -s "$CORE_ROOT/backend/resources/lang" "$runtime/lang"
           cat > "$runtime/conf.yaml" <<CONF
           base:
             http_port: 18090
