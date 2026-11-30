@@ -1,0 +1,301 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "background": {
+    "dotsOpacity": {
+      "$type": "number",
+      "$value": 0.08
+    },
+    "gridOpacity": {
+      "$type": "number",
+      "$value": 0
+    }
+  },
+  "component": {
+    "card": {
+      "padding": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
+        }
+      },
+      "surfaceBlur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 18
+        }
+      },
+      "surfaceGlow": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "surfaceOpacity": {
+        "$type": "number",
+        "$value": 0.82
+      }
+    },
+    "iconography": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 76
+        }
+      }
+    }
+  },
+  "density": {
+    "scale": {
+      "$type": "number",
+      "$value": 1.08
+    }
+  },
+  "semantic": {
+    "border": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.3215686274509804,
+          0.4235294117647059,
+          0.5372549019607843
+        ]
+      }
+    },
+    "canvas": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.06274509803921569,
+          0.09411764705882353,
+          0.15294117647058825
+        ]
+      }
+    },
+    "danger": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.6509803921568628,
+          0.2,
+          0.2196078431372549
+        ]
+      }
+    },
+    "elevation": {
+      "card": {
+        "$type": "shadow",
+        "$value": {
+          "blur": {
+            "unit": "px",
+            "value": 50
+          },
+          "color": {
+            "alpha": 1,
+            "colorSpace": "srgb",
+            "components": [
+              0.09411764705882353,
+              0.21176470588235294,
+              0.3568627450980392
+            ]
+          },
+          "offsetX": {
+            "unit": "px",
+            "value": 0
+          },
+          "offsetY": {
+            "unit": "px",
+            "value": 18
+          },
+          "spread": {
+            "unit": "px",
+            "value": 0
+          }
+        }
+      }
+    },
+    "focusRing": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.45098039215686275,
+          0.7254901960784313,
+          1
+        ]
+      }
+    },
+    "motion": {
+      "duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 260
+        }
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.6509803921568628,
+          0.7215686274509804,
+          0.803921568627451
+        ]
+      }
+    },
+    "onPrimary": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.45098039215686275,
+          0.7254901960784313,
+          1
+        ]
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.3215686274509804,
+          0.4196078431372549,
+          0.36470588235294116
+        ]
+      }
+    },
+    "shape": {
+      "cardRadius": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 18
+        }
+      },
+      "controlRadius": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 18
+        }
+      }
+    },
+    "spacing": {
+      "component": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
+        }
+      }
+    },
+    "success": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.1568627450980392,
+          0.45098039215686275,
+          0.30196078431372547
+        ]
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.09803921568627451,
+          0.14901960784313725,
+          0.22745098039215686
+        ]
+      }
+    },
+    "text": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.9333333333333333,
+          0.9607843137254902,
+          1
+        ]
+      }
+    },
+    "typography": {
+      "body": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "bodySize": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      }
+    },
+    "warning": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [
+          0.5019607843137255,
+          0.3333333333333333,
+          0
+        ]
+      }
+    }
+  },
+  "shape": {
+    "$type": "dimension",
+    "card": {
+      "$value": {
+        "unit": "px",
+        "value": 18
+      }
+    },
+    "control": {
+      "$value": {
+        "unit": "px",
+        "value": 18
+      }
+    }
+  }
+}

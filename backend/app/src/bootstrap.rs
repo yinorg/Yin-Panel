@@ -18,6 +18,8 @@ use crate::schema_shared;
 mod seed_assets;
 #[path = "seed/rows.rs"]
 mod seed_rows;
+#[path = "seed/builtin.rs"]
+mod seed_builtin;
 
 /// Runs the schema upgrade and, on a database without accounts, the seed.
 pub async fn prepare(path: &Path) -> Result<(), String> {
@@ -44,7 +46,20 @@ pub async fn prepare(path: &Path) -> Result<(), String> {
         seed(&pool).await?;
         println!("seeded the initial installation");
     }
+    // Built-in themes change between releases; a database that already exists
+    // must receive those changes too, not only a freshly seeded one.
     pool.close().await;
+
+    // Built-in themes change between releases; a database that already exists
+    // must receive those changes too, not only a freshly seeded one. The sqlite
+    // pool is closed first so this opens the file through the shared driver
+    // layer the installer uses.
+    let any = crate::db::connect(Driver::Sqlite, &format!("sqlite://{}", path.display()))
+        .await
+        .map_err(|error| format!("opening {}: {error}", path.display()))?;
+    let updated = seed_builtin::refresh(&any, Driver::Sqlite).await?;
+    seed_builtin::report(&updated);
+    any.close().await;
     Ok(())
 }
 
@@ -111,6 +126,8 @@ pub async fn prepare_shared(pool: &sqlx::AnyPool, driver: Driver) -> Result<(), 
     // Seeded rows carry explicit ids, which PostgreSQL does not fold into the
     // sequence; without this the first auto-increment insert would collide.
     reset_sequences(pool, driver).await?;
+    let updated = seed_builtin::refresh(pool, driver).await?;
+    seed_builtin::report(&updated);
     Ok(())
 }
 

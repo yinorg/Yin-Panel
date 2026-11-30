@@ -1,0 +1,88 @@
+{
+  "format": "yin-theme",
+  "formatVersion": 2,
+  "id": "org.yin.default",
+  "name": "Yin",
+  "version": "2.3.118",
+  "themeApi": "^1.0.0",
+  "core": ">=0.4.0",
+  "author": "Yin",
+  "license": "AGPL-3.0",
+  "tokens": {
+    "format": "DTCG",
+    "version": "2025.10",
+    "documents": {
+      "dark": "tokens/dark.json",
+      "light": "tokens/light.json"
+    }
+  },
+  "defaultScheme": "light",
+  "entrypoints": {
+    "script": "views/home.mjs",
+    "styles": [
+      "styles/home.css"
+    ]
+  },
+  "runtime": {
+    "supportedModes": [
+      "sandbox"
+    ]
+  },
+  "contributes": {
+    "views": [
+      "home",
+      "theme-settings",
+      "theme-page",
+      "user-info",
+      "space-manage",
+      "users",
+      "about",
+      "apps",
+      "item-editor"
+    ],
+    "homeLayout": {
+      "kind": "standard",
+      "editable": true
+    }
+  },
+  "permissions": {
+    "required": [
+      {
+        "name": "spaces.read"
+      },
+      {
+        "name": "groups.read"
+      },
+      {
+        "name": "items.read"
+      },
+      {
+        "name": "items.write"
+      },
+      {
+        "name": "groups.write"
+      },
+      {
+        "name": "preferences.read"
+      },
+      {
+        "name": "preferences.write"
+      },
+      {
+        "name": "diagnostics.report"
+      }
+    ]
+  },
+  "resources": [
+    {
+      "path": "styles/home.css",
+      "sha256": "dcc138d3502f1a18062c905b0e7423a316e71b26de2646099bc39cb475605d5a",
+      "mediaType": "text/css"
+    },
+    {
+      "path": "views/home.mjs",
+      "sha256": "3884f6a469926489e78b692d6b810ce3f3076c8afd642dd6f8185ab4855ffcd3",
+      "mediaType": "text/javascript"
+    }
+  ]
+}

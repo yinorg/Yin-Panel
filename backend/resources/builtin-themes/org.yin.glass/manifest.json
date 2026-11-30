@@ -1,0 +1,61 @@
+{
+  "format": "yin-theme",
+  "formatVersion": 2,
+  "id": "org.yin.glass",
+  "name": "Glass",
+  "version": "2.3.4",
+  "themeApi": "^1.0.0",
+  "core": ">=0.4.0",
+  "author": "Yin",
+  "license": "AGPL-3.0",
+  "tokens": {
+    "format": "DTCG",
+    "version": "2025.10",
+    "documents": {
+      "dark": "tokens/dark.json",
+      "light": "tokens/light.json"
+    }
+  },
+  "defaultScheme": "light",
+  "entrypoints": {
+    "script": "views/home.mjs",
+    "styles": [
+      "styles/home.css"
+    ]
+  },
+  "runtime": {
+    "supportedModes": [
+      "sandbox"
+    ]
+  },
+  "contributes": {
+    "views": [
+      "home"
+    ]
+  },
+  "permissions": {
+    "required": [
+      {
+        "name": "spaces.read"
+      },
+      {
+        "name": "groups.read"
+      },
+      {
+        "name": "items.read"
+      }
+    ]
+  },
+  "resources": [
+    {
+      "path": "styles/home.css",
+      "sha256": "c4d48356dde9a1d9cff3105c2105c1f1e8535cb1dd98677bcb5bed03cb3612e9",
+      "mediaType": "text/css"
+    },
+    {
+      "path": "views/home.mjs",
+      "sha256": "acb831920df5f23ac73a3d6c8f16d76925f76a52872d8308569770d0624d6bb8",
+      "mediaType": "text/javascript"
+    }
+  ]
+}

@@ -419,7 +419,7 @@ fn walk_tokens(node: &serde_json::Value, inherited_type: Option<&str>) -> Result
 }
 
 /// `ValidatePackageManifestV2`.
-pub fn validate_manifest(manifest: &Manifest, core_version: &str) -> Result<(), String> {
+pub fn validate_manifest(manifest: &Manifest, core_version: &str, allow_builtin: bool) -> Result<(), String> {
     if manifest.format != "yin-theme"
         || manifest.format_version != 2
         || manifest.tokens.format != "DTCG"
@@ -428,7 +428,7 @@ pub fn validate_manifest(manifest: &Manifest, core_version: &str) -> Result<(), 
         return Err("unsupported theme package format or DTCG version".to_string());
     }
     if !valid_id(&manifest.id)
-        || is_builtin_theme(&manifest.id)
+        || (!allow_builtin && is_builtin_theme(&manifest.id))
         || manifest.name.trim().is_empty()
         || manifest.name.chars().count() > 100
         || !valid_version(&manifest.version)
@@ -529,6 +529,10 @@ pub fn validate_manifest(manifest: &Manifest, core_version: &str) -> Result<(), 
         "theme.storage",
         "network.fetch",
         "media.remote",
+        // Geometry telemetry: the theme reports its measured layout so the Core
+        // can place the system-monitor band from real geometry. The frontend has
+        // gated this command since the theme runtime landed; the port missed it.
+        "diagnostics.report",
     ];
     let mut seen_permissions = std::collections::HashSet::new();
     for (group, list) in [
@@ -574,7 +578,21 @@ fn validate_contributions(manifest: &Manifest) -> Result<(), String> {
         (
             "view",
             &manifest.contributes.views,
-            &["home", "public-home", "theme-settings", "theme-page"],
+            &[
+                "home",
+                "public-home",
+                "theme-settings",
+                "theme-page",
+                // The Core maps these to the application surfaces it renders or
+                // hands to a theme; the port only allowed the first four, which
+                // rejected the shipped built-in manifests.
+                "user-info",
+                "space-manage",
+                "users",
+                "about",
+                "apps",
+                "item-editor",
+            ],
         ),
         (
             "region",
@@ -635,6 +653,17 @@ fn validate_contributions(manifest: &Manifest) -> Result<(), String> {
 
 /// `ParsePackageArchiveV2`.
 pub fn parse_archive(data: &[u8], confirm_unverified: bool) -> Result<Package, String> {
+    parse_archive_inner(data, confirm_unverified, false)
+}
+
+/// Built-in packages ship inside the binary, so their reserved `org.yin.*`
+/// identity is expected rather than rejected, and they are trusted without a
+/// detached signature.
+pub fn parse_builtin_archive(data: &[u8]) -> Result<Package, String> {
+    parse_archive_inner(data, true, true)
+}
+
+fn parse_archive_inner(data: &[u8], confirm_unverified: bool, allow_builtin: bool) -> Result<Package, String> {
     if data.is_empty() || data.len() > MAX_ARCHIVE {
         return Err("theme package must be between 1 byte and 32 MiB".to_string());
     }
@@ -690,7 +719,7 @@ pub fn parse_archive(data: &[u8], confirm_unverified: bool) -> Result<Package, S
     let core_version = crate::appcfg::version_name()
         .trim_start_matches('v')
         .to_string();
-    validate_manifest(&manifest, &core_version)?;
+    validate_manifest(&manifest, &core_version, allow_builtin)?;
 
     let mut tokens = BTreeMap::new();
     let mut used: std::collections::HashSet<String> = ["manifest.json", "signature.ed25519"]
