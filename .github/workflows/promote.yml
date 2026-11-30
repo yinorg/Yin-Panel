@@ -1,0 +1,131 @@
+name: Promote Docker Image
+
+# Promotes an already-built dev or staging image to a release tag without
+# rebuilding it.
+#
+# Why this exists: `ci-docker.yml` rebuilds the tagged commit from scratch on
+# every tag push, so promoting `1.0.1-dev.3` to `1.0.1` used to cost a second
+# full build (about four minutes, and the release ref starts with a cold cache).
+# Here the multi-architecture manifest already in GHCR is copied instead: no
+# build job runs and no source is compiled.
+#
+# The release git tag is pushed by this workflow using the workflow token. GitHub
+# does not start workflows for refs pushed with `GITHUB_TOKEN`, so this tag does
+# not trigger `ci-docker.yml` and the build is not repeated. Pushing the release
+# tag by hand instead does trigger a rebuild; use this workflow for promotions.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Existing dev or staging tag to promote (for example 1.0.1-dev.3)
+        required: true
+      target:
+        description: Release tag to publish (for example 1.0.1)
+        required: true
+
+permissions:
+  # Needed to create and push the release tag.
+  contents: write
+  packages: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ghcr.io/yinorg/yin-panel-ce
+    steps:
+      - name: Validate inputs
+        env:
+          SOURCE: ${{ inputs.source }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(dev|stg)(\.[0-9]+)?$ ]] || {
+            echo "source must be an X.Y.Z-dev[.N] or X.Y.Z-stg[.N] tag, got '$SOURCE'" >&2
+            exit 1
+          }
+          [[ "$TARGET" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "target must be a release tag X.Y.Z, got '$TARGET'" >&2
+            exit 1
+          }
+          # A promotion never crosses a version: 1.0.1-dev.3 may only become 1.0.1.
+          [ "${SOURCE%%-*}" = "$TARGET" ] || {
+            echo "source '$SOURCE' does not belong to target '$TARGET'" >&2
+            exit 1
+          }
+          echo "SOURCE=$SOURCE" >> "$GITHUB_ENV"
+          echo "TARGET=$TARGET" >> "$GITHUB_ENV"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Verify the git tags agree
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          SOURCE_SHA=$(git rev-parse "refs/tags/${SOURCE}^{commit}")
+          if git rev-parse --verify --quiet "refs/tags/${TARGET}^{commit}" >/dev/null; then
+            TARGET_SHA=$(git rev-parse "refs/tags/${TARGET}^{commit}")
+            [ "$TARGET_SHA" = "$SOURCE_SHA" ] || {
+              echo "tag ${TARGET} already points at ${TARGET_SHA}, not at ${SOURCE} (${SOURCE_SHA})" >&2
+              exit 1
+            }
+            echo "GIT_TAG_ACTION=existing" >> "$GITHUB_ENV"
+          else
+            echo "GIT_TAG_ACTION=create" >> "$GITHUB_ENV"
+          fi
+          echo "SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Moving a release that was already published would silently replace the
+      # artifact users pull for that version. A re-release needs a new version.
+      - name: Refuse to overwrite a published release
+        run: |
+          set -euo pipefail
+          if docker buildx imagetools inspect "${IMAGE}:${TARGET}" >/dev/null 2>&1; then
+            echo "${IMAGE}:${TARGET} already exists; refusing to move a published release." >&2
+            exit 1
+          fi
+
+      - name: Verify the source image exists
+        run: docker buildx imagetools inspect "${IMAGE}:${SOURCE}" >/dev/null
+
+      - name: Publish the release tag
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create \
+            -t "${IMAGE}:${TARGET}" \
+            "${IMAGE}:${SOURCE}"
+
+      # Only a release moves `latest`; dev and staging builds never do.
+      - name: Publish the latest alias
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create \
+            -t "${IMAGE}:latest" \
+            "${IMAGE}:${SOURCE}"
+
+      - name: Push the release git tag
+        if: env.GIT_TAG_ACTION == 'create'
+        run: |
+          set -euo pipefail
+          git tag "${TARGET}" "${SOURCE_SHA}"
+          git push origin "refs/tags/${TARGET}"
+
+      - name: Summary
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          Promoted `${IMAGE}:${SOURCE}` to `${TARGET}` and moved `latest`.
+
+          - source commit: \`${SOURCE_SHA}\`
+          - git tag: \`${GIT_TAG_ACTION}\`
+          - no build job ran; the existing multi-architecture manifest was re-aliased
+          EOF
